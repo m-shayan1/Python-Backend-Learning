@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+*.db
+sample.txt
+my_notes.txt
+story.txt
+students.csv
+expenses.json
