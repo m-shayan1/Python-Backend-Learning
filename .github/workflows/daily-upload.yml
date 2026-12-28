@@ -2,8 +2,8 @@ name: Daily Python Backend Upload
 
 on:
   schedule:
-    # 6:00 PM Pakistan Standard Time (UTC+5) = 13:00 UTC
-    - cron: "0 13 * * *"
+    # 5:17 PM PKT (off-peak minute to reduce GitHub Actions cron delay)
+    - cron: "17 12 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,7 @@ jobs:
       - name: Run daily upload script
         run: python3 main-repo/.github/scripts/daily_upload.py
         env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           GIT_AUTHOR_NAME: "Muhammad Shayan"
           GIT_AUTHOR_EMAIL: "mshayan01122@gmail.com"
           GIT_COMMITTER_NAME: "Muhammad Shayan"

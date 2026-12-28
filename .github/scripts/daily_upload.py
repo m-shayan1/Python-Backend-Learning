@@ -2,6 +2,7 @@ import os
 import re
 import shutil
 import subprocess
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 MAIN_DIR = Path("main-repo")
@@ -63,7 +64,25 @@ def parse_next_day(plan_lines: list[str]) -> tuple[int, int, list[str], bool]:
     raise SystemExit("All 71 days are already marked [DONE]. Nothing to upload.")
 
 
+def already_uploaded_today_pkt() -> bool:
+    """Return True if a practice script commit was already made today (UTC+5)."""
+    pkt = timezone(timedelta(hours=5))
+    today_pkt = datetime.now(pkt).date()
+    log = run_git(MAIN_DIR, "log", "-n", "10", "--format=%ct|%s")
+    for entry in log.splitlines():
+        ts_str, _, msg = entry.partition("|")
+        if msg.startswith("Add ") and msg.endswith(" practice script"):
+            commit_date = datetime.fromtimestamp(int(ts_str), tz=pkt).date()
+            if commit_date == today_pkt:
+                return True
+    return False
+
+
 def main() -> None:
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and already_uploaded_today_pkt():
+        print("Already uploaded a practice script today (PKT). Skipping duplicate run.")
+        return
+
     lines = PLAN_PATH.read_text(encoding="utf-8").splitlines(keepends=True)
     idx, day_num, rel_paths, update_readme = parse_next_day(lines)
     print(f"Processing Day {day_num}: {rel_paths}")
